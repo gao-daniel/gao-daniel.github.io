@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Old Are You, Really?</title>
+<meta name="description" content="Ten questions. One age. Uncs vs Zoomers.">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .quiz { max-width: 28.4rem; }
+  .progress { font-size: 0.8rem; color: #8c8c8c; margin: 0 0 0.5rem; }
+  .question { font-size: 1.15rem; margin: 0 0 1rem; }
+  .pic { display: block; width: 100%; height: auto; max-height: 45vh; object-fit: cover; border-radius: 4px; margin: 0 0 1rem; }
+  .options { display: grid; gap: 0.5rem; margin: 0 0 1.39rem; }
+  .options button, .actions button {
+    font: inherit; color: inherit; text-align: left; cursor: pointer;
+    background: none; border: 1px solid currentColor; border-radius: 3px;
+    padding: 0.6rem 0.8rem; line-height: 1.3;
+  }
+  .options button, .actions button { min-height: 2.75rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @media (hover: hover) { .options button:hover { background: rgba(127, 127, 127, 0.1); } }
+  .options button:active { background: rgba(127, 127, 127, 0.2); }
+  .options button.picked { background: #212121; color: #fff; }
+  .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0 0 1.39rem; }
+  .actions button { font-size: 0.85rem; padding: 0.35rem 0.8rem; }
+  .actions button[disabled] { opacity: 0.35; cursor: default; }
+  .question, .options button { overflow-wrap: anywhere; }
+  .age { font-size: 4.5rem; line-height: 1; margin: 0 0 0.3rem; }
+  .team { font-size: 1.2rem; margin: 0 0 1rem; }
+  .tells li { margin-bottom: 0.4rem; }
+  .tells strong { font-weight: normal; border-bottom: 1px solid currentColor; }
+  .tells em { color: #8c8c8c; font-style: normal; font-size: 0.85rem; }
+  [hidden] { display: none !important; }
+  @media (prefers-color-scheme: dark) {
+    .options button.picked { background: #e6e6e6; color: #161616; }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz">
+
+  <section id="intro">
+    <h2>How old are you, really?</h2>
+    <p>Ten questions. No lying. At the end, the quiz tells you your true age and which team you're on: <strong>Uncs</strong> (millennials) or <strong>Zoomers</strong> (Gen Z).</p>
+    <p>Your birth certificate has no say here.</p>
+    <div class="actions"><button id="begin" type="button">Start the quiz</button></div>
+  </section>
+
+  <section id="ask" hidden>
+    <p class="progress" id="progress"></p>
+    <p class="question" id="question"></p>
+    <img class="pic" id="pic" alt="" hidden>
+    <div class="options" id="options"></div>
+    <div class="actions"><button id="back" type="button">Back</button></div>
+  </section>
+
+  <section id="result" hidden>
+    <p class="progress">Your true age is</p>
+    <p class="age" id="age"></p>
+    <p class="team" id="team"></p>
+    <p id="verdict"></p>
+    <h2>Your biggest tells</h2>
+    <ul class="tells" id="tells"></ul>
+    <div class="actions">
+      <button id="share" type="button">Copy my result</button>
+      <button id="again" type="button">Take it again</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Each answer carries the age it most sounds like. Your result is the average.
+  const QUESTIONS = [
+    { q: "Who is this?", img: "who.webp", alt: "A mystery person with long blond hair", a: [
+      ["Edward Cullen", 33],
+      ["2hollis", 21],
+      ["Howl from Howl's Moving Castle", 26],
+      ["Legolas", 40],
+    ]},
+    { q: "Something is extremely funny. What do you text?", a: [
+      ["😂", 37],
+      ["💀", 22],
+      ["😭", 21],
+      ["LMAOOOOOOOO", 30],
+    ]},
+    { q: "Your phone rings unexpectedly. You…", a: [
+      ["Answer it like a normal human", 42],
+      ["Let it ring and text “what's up?”", 25],
+      ["Google the phone number", 33],
+      ["Stare at it until the threat has passed", 21],
+    ]},
+    { q: "What feelings does this image evoke?", img: "playmat.jpg", alt: "A cartoon city-road play rug with houses, a hospital, a police station and an airport", a: [
+      ["I know exactly what this smells like", 35],
+      ["Is this a Roblox map?", 20],
+      ["None. Why would it?", 28],
+    ]},
+    { q: "How did you primarily acquire music growing up?", a: [
+      ["Buying CDs", 43],
+      ["Giving the family computer a virus", 34],
+      ["YouTube to MP3 converter", 26],
+      ["Spotify", 20],
+      ["Limewire", 37],
+    ]},
+    { q: "Have you ever voluntarily listened to Imagine Dragons?", a: [
+      ["Yes, I've seen them live", 30],
+      ["Yes, but it was a different time in my life", 28],
+      ["Only in a commercial for a midsize SUV", 41],
+      ["No", 23],
+    ]},
+    { q: "What is Cocomelon?", a: [
+      ["A fruit", 21],
+      ["A children's television show", 30],
+      ["My child's primary caregiver", 37],
+    ]},
+    { q: "How many words were in your most recent Instagram caption?", a: [
+      ["An entire paragraph", 36],
+      ["A song lyric and some emojis", 30],
+      ["1–3 words", 25],
+      ["Zero", 21],
+      ["I haven't posted since 2021", 41],
+    ]},
+    { q: "The function starts at 10 p.m. How do you feel?", a: [
+      ["That's a little late", 40],
+      ["I'll make an appearance", 32],
+      ["Perfect, I'll start getting ready at 10", 21],
+    ]},
+    { q: "Someone describes you as nonchalant. How do you feel?", a: [
+      ["Indifferent, by definition", 38],
+      ["Confused", 43],
+      ["Romantically desirable", 22],
+      ["Concerned that my performance of nonchalance has been detected", 24],
+    ]},
+  ];
+
+  const VERDICTS = [
+    [0,  "Baby Zoomer", "You think a landline is a type of fishing. Please respect your elders at this party."],
+    [22, "Certified Zoomer", "Your knees are pristine and your attention span is 8 seconds. Enjoy it while it lasts."],
+    [26, "Zillennial", "You remember dial-up and TikTok equally poorly. Tiebreaker rules put you on Team Zoomer."],
+    [30, "Baby Unc", "Your back hurts, but only sometimes. You still say “adulting” and mean it."],
+    [34, "Certified Unc", "You own a lumbar pillow and you've recommended it to someone. Welcome home."],
+    [38, "Unc Emeritus", "Are you sure you're a millennial? Gen X has been notified."],
+  ];
+
+  for (const { img } of QUESTIONS) if (img) new Image().src = img;
+
+  const THIS_YEAR = new Date().getFullYear();
+  const $ = id => document.getElementById(id);
+  let picks = [];
+  let current = 0;
+
+  function show(section) {
+    for (const id of ["intro", "ask", "result"]) $(id).hidden = id !== section;
+  }
+
+  function ask() {
+    const { q, a } = QUESTIONS[current];
+    $("progress").textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+    $("question").textContent = q;
+    const item = QUESTIONS[current];
+    $("pic").hidden = !item.img;
+    if (item.img) { $("pic").src = item.img; $("pic").alt = item.alt; }
+    $("options").replaceChildren(...a.map(([label], i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      if (picks[current] === i) b.classList.add("picked");
+      b.addEventListener("click", () => choose(i, b));
+      return b;
+    }));
+    $("back").disabled = current === 0;
+    show("ask");
+  }
+
+  function choose(i, button) {
+    picks[current] = i;
+    for (const b of $("options").children) b.classList.toggle("picked", b === button);
+    setTimeout(() => {
+      current += 1;
+      if (current < QUESTIONS.length) ask(); else finish();
+    }, 220);
+  }
+
+  function finish() {
+    const answers = picks.map((i, n) => ({ q: QUESTIONS[n].q, label: QUESTIONS[n].a[i][0], age: QUESTIONS[n].a[i][1] }));
+    const age = Math.round(answers.reduce((sum, x) => sum + x.age, 0) / answers.length);
+    const [, title, line] = VERDICTS.filter(([min]) => age >= min).pop();
+    const team = age >= 30 ? "Team Unc 👴" : "Team Zoomer 🛴";
+
+    $("age").textContent = age;
+    $("team").textContent = `${title} · ${team}`;
+    $("verdict").textContent = `Born around ${THIS_YEAR - age}. ${line}`;
+
+    const sorted = [...answers].sort((x, y) => y.age - x.age);
+    const oldest = sorted[0], youngest = sorted[sorted.length - 1];
+    const tell = (lead, x) => {
+      const li = document.createElement("li");
+      const pick = document.createElement("strong");
+      pick.textContent = x.label;
+      li.append(`${lead}: `, pick, " ");
+      const em = document.createElement("em");
+      em.textContent = `(answers like a ${x.age}-year-old)`;
+      li.append(em);
+      return li;
+    };
+    $("tells").replaceChildren(tell("Most unc answer", oldest), tell("Most zoomer answer", youngest));
+
+    $("share").textContent = "Copy my result";
+    $("share").onclick = async () => {
+      const text = `The quiz says I'm ${age}. ${title}, ${team}. ${location.href}`;
+      try { await navigator.clipboard.writeText(text); $("share").textContent = "Copied!"; }
+      catch { $("share").textContent = "Couldn't copy"; }
+    };
+    show("result");
+  }
+
+  $("begin").addEventListener("click", () => { picks = []; current = 0; ask(); });
+  $("again").addEventListener("click", () => { picks = []; current = 0; ask(); });
+  $("back").addEventListener("click", () => { if (current > 0) { current -= 1; ask(); } });
+</script>
+
+</body>
+</html>

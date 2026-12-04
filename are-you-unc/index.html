@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How Old Are You, Really?</title>
-<meta name="description" content="Ten questions. One age. Uncs vs Zoomers.">
+<meta name="description" content="unsure if you're unc or not? this quiz will tell you your true age (scientific).">
 <link rel="stylesheet" href="/styles.css">
 <style>
   .quiz { max-width: 28.4rem; }
@@ -12,27 +12,46 @@
   .question { font-size: 1.15rem; margin: 0 0 1rem; }
   .pic { display: block; width: 100%; height: auto; max-height: 45vh; object-fit: cover; border-radius: 4px; margin: 0 0 1rem; }
   .options { display: grid; gap: 0.5rem; margin: 0 0 1.39rem; }
-  .options button, .actions button {
+  .opt, .actions button {
     font: inherit; color: inherit; text-align: left; cursor: pointer;
     background: none; border: 1px solid currentColor; border-radius: 3px;
     padding: 0.6rem 0.8rem; line-height: 1.3;
   }
-  .options button, .actions button { min-height: 2.75rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  @media (hover: hover) { .options button:hover { background: rgba(127, 127, 127, 0.1); } }
-  .options button:active { background: rgba(127, 127, 127, 0.2); }
-  .options button.picked { background: #212121; color: #fff; }
+  .opt, .actions button { min-height: 2.75rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @media (hover: hover) { .opt:hover { background: rgba(127, 127, 127, 0.1); } }
+  .opt:active { background: rgba(127, 127, 127, 0.2); }
+  .opt.picked { background: #212121; color: #fff; }
   .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0 0 1.39rem; }
   .actions button { font-size: 0.85rem; padding: 0.35rem 0.8rem; }
   .actions button[disabled] { opacity: 0.35; cursor: default; }
-  .question, .options button { overflow-wrap: anywhere; }
+  .question, .opt { overflow-wrap: anywhere; }
   .age { font-size: 4.5rem; line-height: 1; margin: 0 0 0.3rem; }
   .team { font-size: 1.2rem; margin: 0 0 1rem; }
   .tells li { margin-bottom: 0.4rem; }
   .tells strong { font-weight: normal; border-bottom: 1px solid currentColor; }
   .tells em { color: #8c8c8c; font-style: normal; font-size: 0.85rem; }
+  /* interactive questions */
+  .next { font: inherit; cursor: pointer; border: 1px solid #212121; background: #212121; color: #fff; border-radius: 3px; padding: 0.6rem 1rem; min-height: 2.75rem; touch-action: manipulation; justify-self: start; }
+  .pad { font: inherit; font-size: 1.3rem; text-align: center; width: 100%; height: 14rem; border: 0; border-radius: 6px; cursor: pointer; white-space: pre-line; color: inherit; background: rgba(127, 127, 127, 0.15); user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .pad.wait { background: #c62828; color: #fff; }
+  .pad.go { background: #2e7d32; color: #fff; }
+  .readout { font-size: 1.6rem; margin: 0; }
+  .ends { display: flex; justify-content: space-between; font-size: 0.8rem; color: #8c8c8c; margin-top: -0.5rem; }
+  input[type=range] { width: 100%; height: 2.5rem; accent-color: #212121; touch-action: pan-y; }
+  .chat { display: flex; flex-direction: column; gap: 0.4rem; font-family: -apple-system, system-ui, "Helvetica Neue", sans-serif; }
+  .bubble { max-width: 85%; padding: 0.45rem 0.8rem; border-radius: 1.1rem; line-height: 1.3; overflow-wrap: anywhere; font-size: 17px; }
+  .bubble.them { align-self: flex-start; background: #e9e9eb; color: #000; }
+  .bubble.me { align-self: flex-end; background: #0b84ff; color: #fff; }
+  .who { font-size: 0.75rem; color: #8c8c8c; margin: 0; font-family: -apple-system, system-ui, sans-serif; }
+  .reply { display: flex; gap: 0.5rem; }
+  .reply input { flex: 1; min-width: 0; font: 17px -apple-system, system-ui, sans-serif; padding: 0.55rem 0.8rem; border: 1px solid #8c8c8c; border-radius: 1.2rem; color: inherit; background: none; }
+  .reply button { font: inherit; font-size: 0.9rem; cursor: pointer; border: 0; border-radius: 1.2rem; padding: 0 1rem; background: #0b84ff; color: #fff; }
   [hidden] { display: none !important; }
   @media (prefers-color-scheme: dark) {
-    .options button.picked { background: #e6e6e6; color: #161616; }
+    .opt.picked { background: #e6e6e6; color: #161616; }
+    .next { background: #e6e6e6; color: #161616; border-color: #e6e6e6; }
+    input[type=range] { accent-color: #e6e6e6; }
+    .bubble.them { background: #3a3a3c; color: #fff; }
   }
 </style>
 </head>
@@ -84,6 +103,7 @@
       ["😭", 21],
       ["LMAOOOOOOOO", 30],
     ]},
+    { q: "Test your reflexes. Tap the box the moment it turns green. Three rounds.", type: "reaction" },
     { q: "You wake up. What hurts?", a: [
       ["Nothing", 20],
       ["My neck", 33],
@@ -95,6 +115,7 @@
       ["Let it ring and text “what's up?”", 25],
       ["Stare at it until the threat has passed", 21],
     ]},
+    { q: "Your friend texts you. Reply like you normally would.", type: "reply" },
     { q: "What feelings does this image evoke?", img: "playmat.jpg", alt: "A cartoon city-road play rug with houses, a hospital, a police station and an airport", a: [
       ["I know exactly what this smells like", 31],
       ["Is this a Roblox map?", 20],
@@ -117,12 +138,18 @@
       ["Classic rock", 42],
       ["Other", 30],
     ]},
+    { q: "Drag until this text is comfortable to read.", type: "slider", preview: "font",
+      min: 10, max: 30, step: 1, start: 10, ends: ["tiny", "huge"],
+      show: v => `${v} px`, toAge: v => 20 + (v - 13) * 2, label: v => `${v} px text` },
     { q: "Have you ever voluntarily listened to Imagine Dragons?", a: [
       ["Yes, I've seen them live", 30],
       ["Yes, but it was a different time in my life", 24],
       ["Only in a commercial for a midsize SUV", 41],
       ["No", 23],
     ]},
+    { q: "What time is a reasonable bedtime?", type: "slider",
+      min: 20.5, max: 28, step: 0.25, start: 24, ends: ["8:30 p.m.", "4 a.m."],
+      show: v => clock(v), toAge: v => 29 + (24 - v) * 4.5, label: v => `a ${clock(v)} bedtime` },
     { q: "What is Cocomelon?", a: [
       ["A fruit", 21],
       ["A children's television show", 30],
@@ -161,43 +188,209 @@
 
   const THIS_YEAR = new Date().getFullYear();
   const $ = id => document.getElementById(id);
-  let picks = [];
+  const clampAge = x => Math.max(18, Math.min(46, Math.round(x)));
+  let answers = [];   // per question: { label, age, state }
   let current = 0;
+  let teardown = null;
+
+  function clock(h) {
+    const hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
+    if (hh === 0 && mm === 0) return "midnight";
+    return `${hh % 12 || 12}:${String(mm).padStart(2, "0")} ${hh < 12 ? "a.m." : "p.m."}`;
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function nextButton(text, onClick) {
+    const b = el("button", "next", text);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  }
 
   function show(section) {
     for (const id of ["intro", "ask", "result"]) $(id).hidden = id !== section;
   }
 
+  function advance() {
+    current += 1;
+    if (current < QUESTIONS.length) ask(); else finish();
+  }
+
   function ask() {
-    const { q, a } = QUESTIONS[current];
-    $("progress").textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
-    $("question").textContent = q;
+    if (teardown) { teardown(); teardown = null; }
     const item = QUESTIONS[current];
+    $("progress").textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+    $("question").textContent = item.q;
     $("pic").hidden = !item.img;
     if (item.img) { $("pic").src = item.img; $("pic").alt = item.alt; }
-    $("options").replaceChildren(...a.map(([label], i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = label;
-      if (picks[current] === i) b.classList.add("picked");
-      b.addEventListener("click", () => choose(i, b));
-      return b;
-    }));
+    $("options").replaceChildren();
+    const prev = answers[current];
+    if (item.type === "reaction") renderReaction(prev);
+    else if (item.type === "slider") renderSlider(item, prev);
+    else if (item.type === "reply") renderReply(prev);
+    else renderChoice(item, prev);
     $("back").disabled = current === 0;
     show("ask");
   }
 
-  function choose(i, button) {
-    picks[current] = i;
-    for (const b of $("options").children) b.classList.toggle("picked", b === button);
-    setTimeout(() => {
-      current += 1;
-      if (current < QUESTIONS.length) ask(); else finish();
-    }, 220);
+  // ---- multiple choice ----
+  function renderChoice(item, prev) {
+    $("options").append(...item.a.map(([label, age], i) => {
+      const b = el("button", prev && prev.state === i ? "opt picked" : "opt", label);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        answers[current] = { label, age, state: i };
+        for (const other of $("options").children) other.classList.toggle("picked", other === b);
+        setTimeout(advance, 220);
+      });
+      return b;
+    }));
   }
 
+  // ---- reaction test: three rounds, the average counts ----
+  function renderReaction(prev) {
+    const pad = el("button", "pad");
+    pad.type = "button";
+    const next = nextButton("Next", advance);
+    let trials = [], state = "idle", timer = null, t0 = 0;
+    const say = (text, cls) => { pad.textContent = text; pad.className = "pad " + (cls || ""); };
+
+    function done() {
+      const avg = Math.round(trials.reduce((a, b) => a + b, 0) / trials.length);
+      answers[current] = { label: `a ${avg} ms reaction time`, age: clampAge(20 + (avg - 230) / 8), state: avg };
+      state = "done";
+      say(`Average: ${avg} ms\n(tap to try again)`);
+      next.hidden = false;
+    }
+
+    function tap() {
+      if (state === "idle" || state === "done") {
+        if (state === "done") { trials = []; next.hidden = true; }
+        state = "wait";
+        say("Wait for green…", "wait");
+        timer = setTimeout(() => { state = "go"; say("TAP!", "go"); t0 = performance.now(); }, 1200 + Math.random() * 2500);
+      } else if (state === "wait") {
+        clearTimeout(timer);
+        state = "idle";
+        say("Too early! Calm down.\nTap to try again.");
+      } else if (state === "go") {
+        const ms = Math.round(performance.now() - t0);
+        if (ms < 100) { state = "idle"; say("Too fast to be human. Nice try.\nTap to go again."); return; }
+        trials.push(ms);
+        if (trials.length < 3) { state = "idle"; say(`${ms} ms\nTap for round ${trials.length + 1} of 3`); }
+        else done();
+      }
+    }
+
+    pad.addEventListener("pointerdown", e => { e.preventDefault(); tap(); });
+    pad.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tap(); } });
+    teardown = () => clearTimeout(timer);
+
+    if (prev) { state = "done"; say(`Average: ${prev.state} ms\n(tap to try again)`); next.hidden = false; }
+    else { say("Tap here to start"); next.hidden = true; }
+    $("options").append(pad, next);
+  }
+
+  // ---- sliders ----
+  function renderSlider(item, prev) {
+    const readout = el("p", "readout");
+    const range = el("input");
+    Object.assign(range, { type: "range", min: item.min, max: item.max, step: item.step });
+    range.value = prev ? prev.state : item.start;
+    range.setAttribute("aria-label", item.q);
+    let sample = null;
+    if (item.preview === "font") {
+      const chat = el("div", "chat");
+      sample = el("div", "bubble them", "hi sweetie are we still on for sunday? dad says hi. call me when you can 🙂");
+      chat.append(el("p", "who", "Mom"), sample);
+      $("options").append(chat);
+    }
+    const update = () => {
+      const v = Number(range.value);
+      readout.textContent = item.show(v);
+      if (sample) sample.style.fontSize = `${v}px`;
+    };
+    range.addEventListener("input", update);
+    update();
+    const next = nextButton("Lock it in", () => {
+      const v = Number(range.value);
+      answers[current] = { label: item.label(v), age: clampAge(item.toAge(v)), state: v };
+      advance();
+    });
+    const ends = el("div", "ends");
+    ends.append(el("span", "", item.ends[0]), el("span", "", item.ends[1]));
+    $("options").append(readout, range, ends, next);
+  }
+
+  // ---- reply to "wyd": scored on texting style ----
+  const OLD_EMOJI = /😂|🤣|👍|😊|🙂|😀|😁/u;
+  const YOUNG_EMOJI = /💀|😭|🥀|🫠|🙏/u;
+  const GREETING = /^(hello|hi|hey there|good (morning|afternoon|evening))\b/i;
+
+  function scoreReply(text) {
+    const s = text.trim();
+    const letters = s.replace(/[^A-Za-z]/g, "");
+    const period = /[^.]\.$/.test(s);
+    let age = 28;
+    if (/^[A-Z]/.test(s)) age += 4;                                  // capital first letter
+    if (letters && letters === letters.toLowerCase()) age -= 3;       // all lowercase
+    if (period) age += 6;                                             // ends with one period
+    if (GREETING.test(s)) age += 4;
+    if (/\bha(ha)+\b/i.test(s)) age += 3;
+    if (/\bLOL\b/.test(s)) age += 4;
+    if (OLD_EMOJI.test(s)) age += 4;
+    if (YOUNG_EMOJI.test(s)) age -= 3;
+    if (/\b(nm|nmu|nun|hbu|wbu|wby|fr|ong|ngl|lowkey|deadass|bruh|rotting|finna|tryna)\b/i.test(s)) age -= 4;
+    if (/!/.test(s)) age += 2;
+    if (s.length > 60) age += 4;
+    if (s.length <= 6) age -= 2;
+
+    let comeback = "k";
+    if (period) comeback = "why are you mad at me";
+    else if (GREETING.test(s)) comeback = "ok mom";
+    else if (s.length > 60) comeback = "i'm not reading all that";
+    else if (OLD_EMOJI.test(s)) comeback = "😐";
+    else if (age <= 24) comeback = "real";
+    return { age: clampAge(age), comeback };
+  }
+
+  function renderReply(prev) {
+    const chat = el("div", "chat");
+    chat.append(el("p", "who", "bestie"), el("div", "bubble them", "wyd"));
+    const form = el("form", "reply");
+    const input = el("input");
+    Object.assign(input, { type: "text", placeholder: "Text message", autocomplete: "off" });
+    input.value = prev ? prev.state : "";
+    input.setAttribute("aria-label", "Your reply");
+    const send = el("button", "", "Send");
+    send.type = "submit";
+    form.append(input, send);
+    const next = nextButton("Next", advance);
+    next.hidden = true;
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const { age, comeback } = scoreReply(text);
+      const shown = text.length > 40 ? text.slice(0, 40) + "…" : text;
+      answers[current] = { label: `replying “${shown}”`, age, state: text };
+      input.blur();
+      form.hidden = true;
+      chat.append(el("div", "bubble me", text));
+      setTimeout(() => { chat.append(el("p", "who", "bestie"), el("div", "bubble them", comeback)); next.hidden = false; }, 700);
+    });
+    $("options").append(chat, form, next);
+  }
+
+  // ---- results ----
   function finish() {
-    const answers = picks.map((i, n) => ({ q: QUESTIONS[n].q, label: QUESTIONS[n].a[i][0], age: QUESTIONS[n].a[i][1] }));
+    if (teardown) { teardown(); teardown = null; }
     const age = Math.round(answers.reduce((sum, x) => sum + x.age, 0) / answers.length);
     const [, title, line] = VERDICTS.filter(([min]) => age >= min).pop();
     const team = age >= 30 ? "Team Unc 👴" : "Team Zoomer 🛴";
@@ -209,13 +402,8 @@
     const sorted = [...answers].sort((x, y) => y.age - x.age);
     const oldest = sorted[0], youngest = sorted[sorted.length - 1];
     const tell = (lead, x) => {
-      const li = document.createElement("li");
-      const pick = document.createElement("strong");
-      pick.textContent = x.label;
-      li.append(`${lead}: `, pick, " ");
-      const em = document.createElement("em");
-      em.textContent = `(answers like a ${x.age}-year-old)`;
-      li.append(em);
+      const li = el("li");
+      li.append(`${lead}: `, el("strong", "", x.label), " ", el("em", "", `(answers like a ${x.age}-year-old)`));
       return li;
     };
     $("tells").replaceChildren(tell("Most unc answer", oldest), tell("Most zoomer answer", youngest));
@@ -229,8 +417,9 @@
     show("result");
   }
 
-  $("begin").addEventListener("click", () => { picks = []; current = 0; ask(); });
-  $("again").addEventListener("click", () => { picks = []; current = 0; ask(); });
+  const restart = () => { answers = []; current = 0; ask(); };
+  $("begin").addEventListener("click", restart);
+  $("again").addEventListener("click", restart);
   $("back").addEventListener("click", () => { if (current > 0) { current -= 1; ask(); } });
 </script>
 

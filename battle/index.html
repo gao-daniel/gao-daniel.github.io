@@ -6,6 +6,21 @@
 <title>Pokémon Arena — Daniel Gao</title>
 <meta name="description" content="Challenge a poke-env reinforcement-learning bot on a private Pokémon Showdown server.">
 <link rel="stylesheet" href="/styles.css">
+<script>
+  // SHA-256 of the lowercased, trimmed password. The page stays hidden until it matches.
+  window.ARENA_HASH = "c7d44b7fbb9e233aad73e000a93b41e7c1ba91f5a559288128741339ee80e658";
+  try {
+    if (localStorage.getItem("arena-unlock") === window.ARENA_HASH) document.documentElement.classList.add("unlocked");
+  } catch (e) {}
+</script>
+<style>
+  html:not(.unlocked) .arena, html.unlocked .gate { display: none; }
+  .gate input, .gate button { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.5rem; color: inherit; background: none; border: 1px solid currentColor; border-radius: 2px; }
+  .gate input { width: 12rem; max-width: 100%; }
+  .gate button { cursor: pointer; }
+  .gate-error { min-height: 1.39em; color: #b3261e; }
+  @media (prefers-color-scheme: dark) { .gate-error { color: #f28b82; } }
+</style>
 </head>
 <body>
 
@@ -18,6 +33,14 @@
     </ul>
   </nav>
 </header>
+
+<form class="gate">
+  <p><label for="gate-password">This page is password protected.</label></p>
+  <p><input id="gate-password" type="password" autocomplete="current-password" autofocus> <button type="submit">Enter</button></p>
+  <p class="gate-error" aria-live="polite"></p>
+</form>
+
+<main class="arena">
 
 <p>This is a private Pokémon Showdown server hosting a bot I’m training with <a href="https://github.com/hsahovic/poke-env">poke-env</a>. The server sleeps until someone visits. Expect a 5 to 10 second warm-up on the first connection.</p>
 
@@ -41,6 +64,8 @@
   <li>If the warm-up takes longer than about 15 seconds, refresh. The machine may be starting from a cold image.</li>
 </ul>
 
+</main>
+
 <script>
   // Prewarm the Fly machine so the cold start happens while the visitor reads.
   const ARENA = "https://pokemon-rl-arena.fly.dev/";
@@ -55,11 +80,38 @@
       .finally(() => { statusEl.textContent = "(server ready)"; });
   }
 
-  const btn = document.getElementById("play");
-  btn.addEventListener("mouseenter", warm, { once: true });
-  btn.addEventListener("touchstart", warm, { once: true, passive: true });
-  btn.addEventListener("focus", warm, { once: true });
-  window.addEventListener("load", () => setTimeout(warm, 1500), { once: true });
+  // Only wake the server once the page is unlocked.
+  function start() {
+    const btn = document.getElementById("play");
+    btn.addEventListener("mouseenter", warm, { once: true });
+    btn.addEventListener("touchstart", warm, { once: true, passive: true });
+    btn.addEventListener("focus", warm, { once: true });
+    setTimeout(warm, 1500);
+  }
+
+  async function sha256(text) {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  if (document.documentElement.classList.contains("unlocked")) {
+    start();
+  } else {
+    const form = document.querySelector(".gate");
+    const input = document.getElementById("gate-password");
+    const error = form.querySelector(".gate-error");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (await sha256(input.value.trim().toLowerCase()) === window.ARENA_HASH) {
+        try { localStorage.setItem("arena-unlock", window.ARENA_HASH); } catch (e) {}
+        document.documentElement.classList.add("unlocked");
+        start();
+      } else {
+        error.textContent = "Wrong password.";
+        input.select();
+      }
+    });
+  }
 </script>
 
 </body>

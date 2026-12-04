@@ -292,17 +292,19 @@
     Object.assign(range, { type: "range", min: item.min, max: item.max, step: item.step });
     range.value = prev ? prev.state : item.start;
     range.setAttribute("aria-label", item.q);
-    let sample = null;
+    let sample = null, sender = null;
     if (item.preview === "font") {
       const chat = el("div", "chat");
       sample = el("div", "bubble them", "hey kitten can you send me $10 🙏");
-      chat.append(el("p", "who", "Zohran Mamdani"), sample);
+      sender = el("p", "who", "Zohran Mamdani");
+      chat.append(sender, sample);
       $("options").append(chat);
     }
     const update = () => {
       const v = Number(range.value);
       readout.textContent = item.show(v);
       if (sample) sample.style.fontSize = `${v}px`;
+      if (sender) sender.style.fontSize = `${v * 0.8}px`;
     };
     range.addEventListener("input", update);
     update();

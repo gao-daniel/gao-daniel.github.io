@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const files = ['index.html', 'styles.css', 'battle/index.html', 'age-quiz/index.html', 'age-quiz/who.webp', 'age-quiz/playmat.jpg'];
+const files = ['index.html', 'styles.css', 'battle/index.html', 'are-you-unc/index.html', 'are-you-unc/who.webp', 'are-you-unc/playmat.jpg', 'age-quiz/index.html'];
 for (const file of files) {
   const target = path.join('dist', file);
   fs.mkdirSync(path.dirname(target), { recursive: true });

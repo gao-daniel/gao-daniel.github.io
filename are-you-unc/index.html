@@ -139,7 +139,7 @@
       ["Other", 30],
     ]},
     { q: "Drag until this text is comfortable to read.", type: "slider", preview: "font",
-      min: 6, max: 24, step: 1, start: 6, ends: ["tiny", "huge"],
+      min: 1, max: 24, step: 1, start: 1, ends: ["tiny", "huge"],
       show: v => `${v} px`, toAge: v => 20 + (v - 13) * 2, label: v => `${v} px text` },
     { q: "Have you ever voluntarily listened to Imagine Dragons?", a: [
       ["Yes, I've seen them live", 30],
@@ -295,7 +295,7 @@
     let sample = null;
     if (item.preview === "font") {
       const chat = el("div", "chat");
-      sample = el("div", "bubble them", "hey kitten can you send me $10");
+      sample = el("div", "bubble them", "hey kitten can you send me $10 🙏");
       chat.append(el("p", "who", "Zohran Mamdani"), sample);
       $("options").append(chat);
     }

@@ -103,7 +103,7 @@
       ["😭", 21],
       ["LMAOOOOOOOO", 30],
     ]},
-    { q: "Test your reflexes. Tap the box the moment it turns green. Three rounds.", type: "reaction" },
+    { q: "Test your reflexes. Tap the box the moment it turns green. One shot.", type: "reaction" },
     { q: "You wake up. What hurts?", a: [
       ["Nothing", 20],
       ["My neck", 33],
@@ -139,7 +139,7 @@
       ["Other", 30],
     ]},
     { q: "Drag until this text is comfortable to read.", type: "slider", preview: "font",
-      min: 10, max: 30, step: 1, start: 10, ends: ["tiny", "huge"],
+      min: 6, max: 24, step: 1, start: 6, ends: ["tiny", "huge"],
       show: v => `${v} px`, toAge: v => 20 + (v - 13) * 2, label: v => `${v} px text` },
     { q: "Have you ever voluntarily listened to Imagine Dragons?", a: [
       ["Yes, I've seen them live", 30],
@@ -161,11 +161,6 @@
       ["1–3 words", 25],
       ["Zero", 21],
       ["I haven't posted since 2021", 34],
-    ]},
-    { q: "The function starts at 10 p.m. How do you feel?", a: [
-      ["That's a little late", 40],
-      ["I'll make an appearance", 32],
-      ["Perfect, I'll start getting ready at 10", 21],
     ]},
     { q: "Someone describes you as nonchalant. How do you feel?", a: [
       ["Indifferent, by definition", 38],
@@ -253,46 +248,39 @@
     }));
   }
 
-  // ---- reaction test: three rounds, the average counts ----
+  // ---- reaction test: one round, no retries once it has a time ----
   function renderReaction(prev) {
     const pad = el("button", "pad");
     pad.type = "button";
     const next = nextButton("Next", advance);
-    let trials = [], state = "idle", timer = null, t0 = 0;
+    let state = "idle", timer = null, t0 = 0;
     const say = (text, cls) => { pad.textContent = text; pad.className = "pad " + (cls || ""); };
 
-    function done() {
-      const avg = Math.round(trials.reduce((a, b) => a + b, 0) / trials.length);
-      answers[current] = { label: `a ${avg} ms reaction time`, age: clampAge(20 + (avg - 230) / 8), state: avg };
-      state = "done";
-      say(`Average: ${avg} ms\n(tap to try again)`);
-      next.hidden = false;
-    }
-
     function tap() {
-      if (state === "idle" || state === "done") {
-        if (state === "done") { trials = []; next.hidden = true; }
+      if (state === "idle") {
         state = "wait";
         say("Wait for green…", "wait");
         timer = setTimeout(() => { state = "go"; say("TAP!", "go"); t0 = performance.now(); }, 1200 + Math.random() * 2500);
       } else if (state === "wait") {
         clearTimeout(timer);
         state = "idle";
-        say("Too early! Calm down.\nTap to try again.");
+        say("Too early! Calm down.\nTap to start over.");
       } else if (state === "go") {
         const ms = Math.round(performance.now() - t0);
-        if (ms < 100) { state = "idle"; say("Too fast to be human. Nice try.\nTap to go again."); return; }
-        trials.push(ms);
-        if (trials.length < 3) { state = "idle"; say(`${ms} ms\nTap for round ${trials.length + 1} of 3`); }
-        else done();
+        if (ms < 100) { state = "idle"; say("Too fast to be human. Nice try.\nTap to start over."); return; }
+        answers[current] = { label: `a ${ms} ms reaction time`, age: clampAge(20 + (ms - 230) / 8), state: ms };
+        state = "done";
+        say(`${ms} ms`);
+        next.hidden = false;
       }
+      // state "done": the time is final, taps do nothing
     }
 
     pad.addEventListener("pointerdown", e => { e.preventDefault(); tap(); });
     pad.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tap(); } });
     teardown = () => clearTimeout(timer);
 
-    if (prev) { state = "done"; say(`Average: ${prev.state} ms\n(tap to try again)`); next.hidden = false; }
+    if (prev) { state = "done"; say(`${prev.state} ms`); next.hidden = false; }
     else { say("Tap here to start"); next.hidden = true; }
     $("options").append(pad, next);
   }
@@ -307,8 +295,8 @@
     let sample = null;
     if (item.preview === "font") {
       const chat = el("div", "chat");
-      sample = el("div", "bubble them", "hi sweetie are we still on for sunday? dad says hi. call me when you can 🙂");
-      chat.append(el("p", "who", "Mom"), sample);
+      sample = el("div", "bubble them", "hey kitten can you send me $10");
+      chat.append(el("p", "who", "Zohran Mamdani"), sample);
       $("options").append(chat);
     }
     const update = () => {
